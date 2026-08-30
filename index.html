@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Our Story & Birthday Celebration | Nibedita ✨</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #0d0b10;
+      --bg-card: rgba(26, 21, 32, 0.82);
+      --card-border: rgba(230, 180, 160, 0.15);
+      --gold-gradient: linear-gradient(135deg, #fceabb 0%, #f8b500 50%, #e75a7c 100%);
+      --accent: #f48498;
+      --accent-glow: rgba(244, 132, 152, 0.35);
+      --gold: #dfb15b;
+      --text: #f3eff5;
+      --text-muted: #b8b0c0;
+      --font-display: 'Cinzel', serif;
+      --font-serif: 'Playfair Display', serif;
+      --font-sans: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.8;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(circle at 15% 20%, rgba(244, 132, 152, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 60%, rgba(223, 177, 91, 0.06) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(231, 90, 124, 0.08) 0%, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    #ambient-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      background: var(--gold-gradient);
+      width: 0%;
+      z-index: 999;
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    .audio-control {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      background: rgba(26, 21, 32, 0.85);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 10px 18px;
+      border-radius: 50px;
+      color: var(--text);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .audio-control:hover {
+      border-color: var(--gold);
+      box-shadow: 0 0 15px rgba(223, 177, 91, 0.2);
+    }
+
+    .hero {
+      position: relative;
+      min-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4rem 1.5rem;
+      z-index: 2;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 18px;
+      border-radius: 30px;
+      background: rgba(244, 132, 152, 0.1);
+      border: 1px solid rgba(244, 132, 152, 0.25);
+      color: var(--accent);
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2.4rem, 5vw, 4.2rem);
+      font-weight: 700;
+      letter-spacing: 2px;
+      line-height: 1.2;
+      margin-bottom: 1.5rem;
+      background: linear-gradient(135deg, #ffffff 30%, #fceabb 70%, #f48498 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-prologue {
+      max-width: 700px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.05rem, 2vw, 1.25rem);
+      font-style: italic;
+      color: var(--text-muted);
+      line-height: 1.9;
+    }
+
+    .scroll-hint {
+      margin-top: 3.5rem;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      animation: pulseGlow 2.5s infinite ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 0.5; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(6px); }
+    }
+
+    /* Outer Timeline Track & Guide Line */
+    .timeline-container {
+      position: relative;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 10rem 4rem;
+      z-index: 2;
+    }
+
+    /* Extended Continuous Guiding Line on the Left */
+    .timeline-container::before {
+      content: '';
+      position: absolute;
+      top: -40px;
+      bottom: -60px;
+      left: 20px;
+      width: 3px;
+      background: linear-gradient(180deg, 
+        rgba(223, 177, 91, 0.1) 0%, 
+        rgba(223, 177, 91, 0.6) 15%, 
+        rgba(244, 132, 152, 0.8) 50%, 
+        rgba(223, 177, 91, 0.6) 85%, 
+        rgba(244, 132, 152, 0.1) 100%
+      );
+      box-shadow: 0 0 12px rgba(244, 132, 152, 0.3);
+      border-radius: 3px;
+    }
+
+    .milestone {
+      position: relative;
+      margin-bottom: 6.5rem;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(40px) scale(0.98);
+      filter: blur(4px);
+      transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .milestone.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+    }
+
+    /* Milestone Indicator Node on the Line */
+    .milestone-node {
+      position: absolute;
+      top: 36px;
+      left: calc(-4rem + 20px);
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--gold);
+      border: 3px solid var(--bg);
+      box-shadow: 0 0 15px var(--gold);
+      z-index: 4;
+    }
+
+    /* Horizontal branch connecting Node to the Card */
+    .milestone::after {
+      content: '';
+      position: absolute;
+      top: 44px;
+      left: calc(-4rem + 28px);
+      width: calc(4rem - 28px);
+      height: 1px;
+      background: rgba(223, 177, 91, 0.3);
+      z-index: 1;
+    }
+
+    /* Side-by-Side Flex Card */
+    .story-card {
+      background: var(--bg-card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      border-radius: 24px;
+      padding: 2.5rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 3rem;
+      position: relative;
+      z-index: 2;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .story-card:hover {
+      border-color: rgba(244, 132, 152, 0.35);
+      transform: translateY(-3px);
+    }
+
+    /* Alternating Card Orientation */
+    .milestone:nth-child(even) .story-card {
+      flex-direction: row-reverse;
+    }
+
+    .card-text-side {
+      flex: 1.2;
+    }
+
+    .card-photo-side {
+      flex: 1;
+      width: 100%;
+    }
+
+    .story-date {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+    }
+
+    .story-title {
+      font-family: var(--font-serif);
+      font-size: 1.7rem;
+      line-height: 1.35;
+      color: #ffffff;
+      margin-bottom: 1.2rem;
+    }
+
+    .story-body {
+      font-size: 0.98rem;
+      color: var(--text-muted);
+      white-space: pre-line;
+      line-height: 1.85;
+    }
+
+    /* 4 Photo 2x2 Grid */
+    .photo-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .photo-frame {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.35s ease;
+    }
+
+    .photo-frame:hover {
+      transform: scale(1.04);
+      border-color: var(--accent);
+      box-shadow: 0 8px 25px rgba(244, 132, 152, 0.25);
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.5s ease;
+      display: block;
+    }
+
+    .photo-frame:hover img {
+      transform: scale(1.08);
+    }
+
+    .finale {
+      position: relative;
+      max-width: 860px;
+      margin: 2rem auto 8rem;
+      padding: 4rem 2.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      backdrop-filter: blur(20px);
+      border-radius: 28px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(223, 177, 91, 0.15);
+      z-index: 2;
+    }
+
+    .finale h2 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 1.8rem;
+      background: var(--gold-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .finale-text {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      color: #e5e0ea;
+      line-height: 2;
+      white-space: pre-line;
+      margin-bottom: 2.8rem;
+    }
+
+    .celebrate-btn {
+      background: var(--gold-gradient);
+      color: #0d0b10;
+      border: none;
+      padding: 16px 42px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(248, 181, 0, 0.3);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .celebrate-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 15px 40px rgba(244, 132, 152, 0.5);
+    }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(10, 8, 14, 0.94);
+      backdrop-filter: blur(16px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .lightbox.active {
+      display: flex;
+    }
+
+    .lightbox-content {
+      position: relative;
+      max-width: 900px;
+      max-height: 85vh;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--card-border);
+    }
+
+    .lightbox-content img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      max-height: 80vh;
+      display: block;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 25px;
+      right: 30px;
+      font-size: 2.2rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.2s;
+    }
+
+    .lightbox-close:hover { color: #fff; }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 900px) {
+      .timeline-container {
+        padding: 2rem 1rem 6rem 2.8rem;
+      }
+      .timeline-container::before {
+        left: 14px;
+      }
+      .milestone-node {
+        left: -2.05rem;
+      }
+      .milestone::after {
+        left: calc(-2.8rem + 22px);
+        width: calc(2.8rem - 22px);
+      }
+      .story-card,
+      .milestone:nth-child(even) .story-card {
+        flex-direction: column !important;
+        gap: 1.8rem;
+        padding: 1.6rem;
+      }
+      .card-text-side,
+      .card-photo-side {
+        width: 100%;
+        flex: auto;
+      }
+      .photo-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .audio-control {
+        top: 15px;
+        right: 15px;
+        font-size: 0.75rem;
+        padding: 8px 14px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="ambient-canvas"></canvas>
+  <div id="progress-bar"></div>
+
+  <audio id="bg-audio" loop src="song/Download Zara Zara Bahekta Hai_320(PagalWorldcomsb) by Md Sami  Listen MP3 320 KBPS  WAV for FREE on Audiocom.mp3" ></audio>
+  <button class="audio-control" onclick="toggleAudio()">
+    <span id="audio-icon">🎵</span> <span id="audio-text">Play Ambience</span>
+  </button>
+
+  <header class="hero">
+    <div class="badge">A Birthday Special Story</div>
+    <h1>Our Little Timeline</h1>
+    <div class="hero-prologue">
+      “If I had to tell our story…<br>
+      I don't think our story started with a confession. Or a date. Or even an ‘I like you.’<br><br>
+      It started much more quietly.<br>
+      With a random boy noticing a random girl...<br>
+      and somehow, one ordinary campus slowly turning into our little world.”
+    </div>
+    <div class="scroll-hint">Scroll down to relive our chapters ↓</div>
+  </header>
+
+  <main class="timeline-container">
+
+    <article class="milestone">
+      <div class="milestone-node"></div>
+      <div class="story-card">
+        <div class="card-text-side">
+          <span class="story-date">🌱 25 August 2025</span>
+          <h2 class="story-title">“Who is this girl?”</h2>
+          <div class="story-body">I had just joined IIT.
+New campus. New people. New faces.
+And then there was you.
+
+Just another batchmate, at least that's what I thought.
+Until I noticed this girl wearing shorts, going outside and literally dancing around to escape mosquitoes. 🦟😭
+
+I obviously didn't know it then...
+but that random little moment was the first time you entered my story.
+And honestly, what a weird way for a story to begin.</div>
+        </div>
+        <div class="card-photo-side">
+          <div class="photo-grid-4">
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c1_1.jpeg" alt="Memory 1" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c1_2.jpeg" alt="Memory 2" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c1_3.jpeg" alt="Memory 3" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c1_4.jpeg" alt="Memory 4" /></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="milestone">
+      <div class="milestone-node"></div>
+      <div class="story-card">
+        <div class="card-text-side">
+          <span class="story-date">💬 September — October 2025</span>
+          <h2 class="story-title">“Let's just talk.”</h2>
+          <div class="story-body">At first, it was nothing special.
+Just batchmates talking.
+
+Then somehow, talking one-on-one became normal.
+And then it became something I started looking forward to.
+One conversation became another.
+Campus became a little more interesting.
+
+And somewhere between all those random conversations, jokes, teasing, library visits and completely unnecessary discussions...
+I got attached.
+
+Neither of us announced it.
+Neither of us planned it.
+It just happened.</div>
+        </div>
+        <div class="card-photo-side">
+          <div class="photo-grid-4">
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c2_1.jpeg" alt="Memory 5" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c2_2.jpeg" alt="Memory 6" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c2_3.jpeg" alt="Memory 7" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c2_4.jpeg" alt="Memory 8" /></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="milestone">
+      <div class="milestone-node"></div>
+      <div class="story-card">
+        <div class="card-text-side">
+          <span class="story-date">🎡 6 November 2025</span>
+          <h2 class="story-title">“The day I started seeing you differently”</h2>
+          <div class="story-body">Baliyatra.
+A big group going out to have fun.
+
+At that time, I was also interested in Rojalin, and you noticed it.
+After we came back to campus, you confronted me about it.
+
+At first, I didn't fully understand why it mattered to you.
+But that conversation made me look at you differently.
+I realised that your reaction wasn't just casual curiosity.
+Maybe you already liked me.
+
+And somehow, that was the moment I started seeing you as more than just another batchmate.
+Looking back, maybe you noticed your feelings before I noticed mine.</div>
+        </div>
+        <div class="card-photo-side">
+          <div class="photo-grid-4">
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c3_1.jpeg" alt="Memory 9" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c3_2.jpeg" alt="Memory 10" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c3_3.jpeg" alt="Memory 11" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c3_4.jpeg" alt="Memory 12" /></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="milestone">
+      <div class="milestone-node"></div>
+      <div class="story-card">
+        <div class="card-text-side">
+          <span class="story-date">🌙 December 2025</span>
+          <h2 class="story-title">“Everyone went home. We stayed.”</h2>
+          <div class="story-body">Winter break came.
+Everyone was going home.
+But you stayed on campus for Inter-IIT.
+
+And somehow, instead of feeling like an empty campus...
+we made our own little plans.
+We went outside campus.
+Food. Travel. Random conversations.
+Just spending time together.
+
+There wasn't a big occasion.
+There didn't need to be.
+Because sometimes the most special memories are simply:
+“I had nowhere else I needed to be, and I chose to be with you.”</div>
+        </div>
+        <div class="card-photo-side">
+          <div class="photo-grid-4">
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c4_1.jpeg" alt="Memory 13" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c4_2.jpeg" alt="Memory 14" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c4_3.jpeg" alt="Memory 15" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c4_4.jpeg" alt="Memory 16" /></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="milestone">
+      <div class="milestone-node"></div>
+      <div class="story-card">
+        <div class="card-text-side">
+          <span class="story-date">🌹 11 January 2026</span>
+          <h2 class="story-title">“A rose.”</h2>
+          <div class="story-body">You probably don't realise how small moments become permanent memories.
+But I remember this one.
+
+11 January.
+You gave me a rose.
+
+And suddenly, all those little conversations from the months before felt a little different.
+The random batchmate...
+The person I used to casually talk to...
+had somehow become someone I wanted to keep close.</div>
+        </div>
+        <div class="card-photo-side">
+          <div class="photo-grid-4">
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c5_1.jpeg" alt="Memory 17" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c5_2.jpeg" alt="Memory 18" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c5_3.jpeg" alt="Memory 19" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c5_4.jpeg" alt="Memory 20" /></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="milestone">
+      <div class="milestone-node"></div>
+      <div class="story-card">
+        <div class="card-text-side">
+          <span class="story-date">🫶 Somewhere along the way</span>
+          <h2 class="story-title">“It became us.”</h2>
+          <div class="story-body">There wasn't one perfect moment when everything changed.
+It was a hundred tiny moments.
+
+The calls. The teasing. The fights.
+The “where are you?”
+The “have you eaten?”
+The random food. The waiting.
+The missing each other. The stupid arguments. The making up.
+The moments when one of us needed the other and the other one was simply there.
+
+And somewhere between all of that...
+“you and me” became “us.”</div>
+        </div>
+        <div class="card-photo-side">
+          <div class="photo-grid-4">
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c6_1.jpeg" alt="Memory 21" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c6_2.jpeg" alt="Memory 22" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c6_3.jpeg" alt="Memory 23" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c6_4.jpeg" alt="Memory 24" /></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="milestone">
+      <div class="milestone-node"></div>
+      <div class="story-card">
+        <div class="card-text-side">
+          <span class="story-date">☀️ 21–23 July 2026</span>
+          <h2 class="story-title">“Three days of us.”</h2>
+          <div class="story-body">After summer break, we finally went out.
+This time with everyone. A proper group outing.
+Our first time spending a night outside campus together.
+
+Three days away from IIT.
+Friends. Food. Travel. Late nights. Random conversations.
+And all those tiny moments that probably didn't seem important while they were happening.
+
+Nothing extraordinary.
+And yet...
+I remember how different it felt to be somewhere outside IIT with you.
+Maybe because by then, you weren't just someone I knew at IIT.
+You had become someone I carried outside of it too.
+
+Maybe it wasn't the destination or even the trip.
+Maybe it was simply getting to experience a little piece of normal life with you.
+Outside classrooms. Outside hostels. Outside IIT.
+Just us, being us.</div>
+        </div>
+        <div class="card-photo-side">
+          <div class="photo-grid-4">
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c7_1.jpeg" alt="Memory 25" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c7_2.jpeg" alt="Memory 26" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c7_3.jpeg" alt="Memory 27" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c7_4.jpeg" alt="Memory 28" /></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="milestone">
+      <div class="milestone-node"></div>
+      <div class="story-card">
+        <div class="card-text-side">
+          <span class="story-date">🎂 9 August 2026</span>
+          <h2 class="story-title">“You made my day feel special.”</h2>
+          <div class="story-body">And then came my birthday.
+You didn't just wish me.
+You helped. You gave ideas. You took initiatives.
+You kept thinking of little ways to make the day better.
+
+You were there in the small things.
+And maybe that's what stayed with me the most.
+Because love isn't always the grand gesture.
+Sometimes it's simply:
+“Let me do something to make your day a little better.”
+And you did.</div>
+        </div>
+        <div class="card-photo-side">
+          <div class="photo-grid-4">
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c8_1.jpeg" alt="Memory 29" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c8_2.jpeg" alt="Memory 30" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c8_3.jpeg" alt="Memory 31" /></div>
+            <div class="photo-frame" onclick="openLightbox(this)"><img src="images/c8_4.jpeg" alt="Memory 32" /></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+  </main>
+
+  <section class="finale">
+    <h2>Happy Birthday, Nibu ❤️</h2>
+    <div class="finale-text">
+I look back at all of this...
+The mosquito dance. The random conversations. The jealousy.
+The rose. The trips. The food. The late nights. The birthdays.
+The countless little moments that neither of us thought would become memories.
+
+And I realise something.
+I didn't fall for you in one particular moment.
+I fell for you...
+a little bit, again and again.
+In hundreds of ordinary moments.
+
+And maybe that's why this feels different.
+Because you didn't just become a part of one chapter of my life.
+You slowly became part of the story itself.
+
+—
+
+I don't know what the next chapters look like.
+Maybe we'll change. Maybe we'll fight.
+Maybe life will take us to different places.
+Maybe we'll have days when we don't understand each other at all.
+
+No matter what happens going forward...
+there's one thing I want you to know.
+Among all the people I could have met at IIT...
+somehow, I found you.
+
+And if I get to choose my person again—
+after every fight, after every distance,
+after every difficult day, after every new chapter...
+I'd still choose you.
+Not just for the easy days.
+For all of it.
+
+You are not just my favourite girl of this year.
+You're the person I want in the chapters of my life that I haven't lived yet.
+And wherever this story goes,
+I don't want to be someone who was once in your life.
+I want to be the one who stays.
+
+From the girl whom once I noticed as a cool mosquito-dodging girl...
+to the person who somehow became my favourite girl.
+Looking forward to our next chapters. ❤️
+    </div>
+
+    <button class="celebrate-btn" onclick="triggerFireworks()">Celebrate Nibedita's Birthday 🥂✨</button>
+  </section>
+
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <span class="lightbox-close">&times;</span>
+    <div class="lightbox-content" onclick="event.stopPropagation()">
+      <img id="lightbox-img" src="" alt="Memory expanded" />
+    </div>
+  </div>
+
+  <script>
+    // 1. Ambient Sparkle Canvas Animation
+    const canvas = document.getElementById('ambient-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+      constructor() {
+        this.reset();
+      }
+      reset() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedY = Math.random() * 0.4 + 0.1;
+        this.opacity = Math.random() * 0.6 + 0.2;
+      }
+      update() {
+        this.y -= this.speedY;
+        if (this.y < 0) this.reset();
+      }
+      draw() {
+        ctx.fillStyle = `rgba(244, 180, 190, ${this.opacity})`;
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = "rgba(223, 177, 91, 0.4)";
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < 45; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // 2. Scroll Progress Bar
+    window.addEventListener('scroll', () => {
+      const winScroll = document.documentElement.scrollTop;
+      const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+      const scrolled = (winScroll / height) * 100;
+      document.getElementById('progress-bar').style.width = scrolled + '%';
+    });
+
+    // 3. Scroll Reveal for Timeline Items
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('.milestone').forEach(el => observer.observe(el));
+
+    // 4. Lightbox Functions
+    function openLightbox(el) {
+      const img = el.querySelector('img');
+      const src = img ? img.src : null;
+      if (!src) return;
+      
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImg = document.getElementById('lightbox-img');
+      lightboxImg.src = src;
+      lightbox.classList.add('active');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('active');
+    }
+
+    // 5. Audio Toggle
+    let isPlaying = false;
+    const audio = document.getElementById('bg-audio');
+    function toggleAudio() {
+      const audioText = document.getElementById('audio-text');
+      const audioIcon = document.getElementById('audio-icon');
+      if (isPlaying) {
+        audio.pause();
+        audioText.textContent = "Play Ambience";
+        audioIcon.textContent = "🎵";
+        isPlaying = false;
+      } else {
+        audio.play().catch(() => {});
+        audioText.textContent = "Pause Music";
+        audioIcon.textContent = "⏸️";
+        isPlaying = true;
+      }
+    }
+
+    // 6. Fireworks Confetti Cannon
+    function triggerFireworks() {
+      const duration = 5 * 1000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 1000 };
+
+      const interval = setInterval(function() {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) return clearInterval(interval);
+
+        const particleCount = 50 * (timeLeft / duration);
+        confetti(Object.assign({}, defaults, { 
+          particleCount, 
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+          colors: ['#dfb15b', '#f48498', '#ffffff', '#ffd166']
+        }));
+        confetti(Object.assign({}, defaults, { 
+          particleCount, 
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+          colors: ['#dfb15b', '#f48498', '#ffffff', '#ffd166']
+        }));
+      }, 250);
+    }
+
+    function randomInRange(min, max) {
+      return Math.random() * (max - min) + min;
+    }
+  </script>
+</body>
+</html>
